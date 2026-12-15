@@ -1,8 +1,24 @@
 import axios from 'axios';
 
+const DEPLOYED_API_URL = 'https://inkwell-sever.onrender.com/api';
+
+const resolveBaseUrl = () => {
+  if (import.meta.env.VITE_API_URL) {
+    return import.meta.env.VITE_API_URL.replace(/\/+$/, '');
+  }
+
+  // Use the deployed Render backend automatically when hosted outside localhost (e.g. Vercel)
+  if (typeof window !== 'undefined' && !['localhost', '127.0.0.1'].includes(window.location.hostname)) {
+    return DEPLOYED_API_URL;
+  }
+
+  return '/api';
+};
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
-  timeout: 30000,
+  baseURL: resolveBaseUrl(),
+  timeout: 60000, // Allow time for Render cold-start wakeups
+  withCredentials: true,
 });
 
 // Request interceptor to attach JWT token
